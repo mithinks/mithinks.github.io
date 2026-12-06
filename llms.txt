@@ -36,5 +36,5 @@ Site: https://mithinks.github.io/ (opens on a plain page; "Take The Scenic Route
 ## Elsewhere
 
 - Substack: https://substack.com/@mithinks
-- TikTok: https://www.tiktok.com/@heyyyyitsmi
+- TikTok: https://www.tiktok.com/@itsmithinks
 - Contact: use the Contact Me form on https://mithinks.github.io/
