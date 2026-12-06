@@ -371,6 +371,7 @@ a{color:inherit}
 
 /* the lizard at Binge: climbs up the side of the window and holds up a sign */
 .withLizard{padding-top:122px}
+.hasBirds{padding-top:94px}.hasBirds .birdsWrap{bottom:auto;top:0;margin-bottom:0}
 .lzWrap{position:absolute;z-index:3;left:10px;top:92px;width:70px;height:150px;opacity:0;transform:translateY(300px);transition:transform .8s cubic-bezier(.25,.8,.3,1),opacity .25s;pointer-events:none}
 .stop.on .lzWrap{opacity:1;transform:none}
 .lzSvg{display:block;width:70px;height:150px;overflow:visible;filter:drop-shadow(0 6px 8px rgba(20,33,61,.28))}
@@ -639,7 +640,7 @@ const SITE = {
   ],
   /* Each project opens its own page in a window. tools = the "Built with" list. Optional: shots (screenshots), url (adds a Visit site button), details (a longer paragraph), guide (a Substack guide URL: adds a Link to Substack Guide button). */
   projects: [
-    {name: "Binge",        type: "Web app",         host: "binge-eta.vercel.app", blurb: "Rank your favorite TV shows with your friends! See how your tastes compare, browse global rankings, and filter by platform, episode length, series type and more to find your next show.", url: "https://binge-eta.vercel.app/", lizard: true, tools: ["Claude Code", "GitHub", "Vercel", "Supabase"],
+    {name: "Binge",        type: "Web app",         host: "binge-eta.vercel.app", blurb: "Rank your favorite TV shows with your friends! See how your tastes compare, browse global rankings, and filter by platform, episode length, series type and more to find your next show.", url: "https://binge-eta.vercel.app/", tools: ["Claude Code", "GitHub", "Vercel", "Supabase"],
      shots: [
        {src: "images/binge-browse.webp",       alt: "Binge's browse page: a grid of new show posters with filters for genre, platform, episode length and format.", caption: "Browse new shows and filter by genre, platform, episode length and format."},
        {src: "images/binge-friends-love.png",  alt: "Binge's home feed: shows your friends love, with ratings, and a list of recent friend activity.", caption: "See what your friends love and what they just finished."},
@@ -804,7 +805,7 @@ const projLink = (p, pi) => `<span class="projLinks"><button class="link linkBtn
 function winHTML(i,p){
   const bird = i-P0===SITE.projects.findIndex(q=>!q.lizard) ? `<div class="birdsWrap" aria-hidden="true"><div class="birdsIn">${BIRDS_SVG}</div></div>` : "";
   const lizard = p.lizard ? lizardHTML() : "";
-  return `<div class="withBirds${p.lizard ? " withLizard" : ""}">${bird}${lizard}<div class="win"><div class="wbar"><i></i><i></i><i></i><b>${p.host}</b></div><div class="wscreen${p.shots ? " demoScreen" : ""}">${p.shots ? demoHTML(i-P0) : winArt(i-P0)}</div>
+  return `<div class="withBirds${p.lizard ? " withLizard" : ""}${bird ? " hasBirds" : ""}">${bird}${lizard}<div class="win"><div class="wbar"><i></i><i></i><i></i><b>${p.host}</b></div><div class="wscreen${p.shots ? " demoScreen" : ""}">${p.shots ? demoHTML(i-P0) : winArt(i-P0)}</div>
     <div class="wbody">${eb(i,"Project · "+p.type)}<h2>${p.name}</h2><p>${p.blurb}</p>${projLink(p, i-P0)}</div></div></div>`;
 }
 function signHTML(){
@@ -938,8 +939,13 @@ const LOW = (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||
 let noGL = !(()=>{ try{ const c=document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl2")||c.getContext("webgl"))); }catch(e){ return false; } })();
 
 const GAP = 50;           /* world units between stops */
+const FIRST = 30;         /* the walk from the trail sign to About is shorter than the rest */
+const FIRST_W = FIRST/GAP; /* ...and takes proportionally less scrolling */
+const SP = i => i<=0 ? 0 : FIRST + (i-1)*GAP;            /* where stop i sits along the route */
+const SEG_W = k => k===0 ? FIRST_W : 1;                   /* scroll share of the stretch after stop k */
+const SEG_C = i => i<=0 ? 0 : FIRST_W + (i-1);            /* scroll share before stop i */
 const D0 = 16;            /* a card is at natural size this far ahead of the camera */
-const SEND = (N-1)*GAP + 260;
+const SEND = SP(N-1) + 260;
 const CAMY = 1.8, PITCH = 0.092;
 const pathX  = s => 14*Math.sin(s/38) + 5*Math.sin(s/17+1);
 const pathDX = s => 14/38*Math.cos(s/38) + 5/17*Math.cos(s/17+1);
@@ -1054,7 +1060,7 @@ function layout(){
   U = clamp(H/800,.7,1.1);
   HY = Math.round(H*.42);
   segScroll = Math.round(clamp(H*.34,240,320));
-  scrollerH = H + (N-1)*segScroll;
+  scrollerH = H + Math.round(SEG_C(N-1)*segScroll);
   scroller.style.height = scrollerH+"px";
   stage.style.height = H+"px";
   stage.style.setProperty("--hy", HY+"px");
@@ -1062,7 +1068,7 @@ function layout(){
 
   const narrow = vw < 760;
   WIDTHS[0] = vw < 560 ? 400 : 520;
-  stopMeta = Array.from({length:N},(_,i)=>({d0:i===0?6.5:D0, s:i*GAP+(i===0?4.5:D0), u:Math.min(U,(vw-24)/WIDTHS[i]), side:narrow?0:(i%2?1:-1), off:i===0?3.9:i===1?5.2:6.5, ay:i===0?0:2.5, bottom:i===0}));
+  stopMeta = Array.from({length:N},(_,i)=>({d0:i===0?6.5:D0, s:SP(i)+(i===0?4.5:D0), u:Math.min(U,(vw-24)/WIDTHS[i]), side:narrow?0:(i%2?1:-1), off:i===0?3.9:i===1?5.2:6.5, ay:i===0?0:2.5, bottom:i===0}));
   stopsEl.innerHTML = stopMeta.map((m,i)=>{
     let inner;
     if(i>=P0 && i<ESSAYS) inner = winHTML(i, SITE.projects[i-P0]);
@@ -1087,14 +1093,16 @@ function layout(){
 
 /* how far left of the path the camera starts (more on narrow screens, where the sign fills the width) */
 const START_OFF = () => vw < 760 ? 3.4 : 2.6;
-const startOff = camS => START_OFF() * (1 - smooth(0, GAP*.7, camS));
+const startOff = camS => START_OFF() * (1 - smooth(0, FIRST*.7, camS));
 
 /* scroll position to distance along the route, lingering at every stop */
 function camDist(p){
-  const seg = N-1, x = p*seg, k = Math.min(seg-1, Math.floor(x)), t = x-k;
-  return (k + ease5(clamp((t-.1)/.8,0,1)))*GAP;
+  const x = p*SEG_C(N-1);
+  let k = 0; while(k < N-2 && SEG_C(k+1) <= x) k++;
+  const t = (x - SEG_C(k)) / SEG_W(k);
+  return SP(k) + ease5(clamp((t-.1)/.8,0,1))*(SP(k+1)-SP(k));
 }
-const stopY = i => Math.round((i/(N-1))*(scrollerH-H));
+const stopY = i => Math.round((SEG_C(i)/SEG_C(N-1))*(scrollerH-H));
 const tmpV = () => new T3.Vector3();
 let V1 = null;
 
@@ -1103,7 +1111,8 @@ function render(p){
   const lx = vw/2, ly = Math.round(H*.86);
   const maxR = Math.hypot(Math.max(lx,vw-lx), Math.max(ly,H-ly)) + 24;
   const g = GAP;
-  const Tt = [0, smooth(.45*g,.85*g,camS), smooth(1.45*g,1.85*g,camS), smooth((ESSAYS-.55)*g,(ESSAYS-.15)*g,camS), smooth((ESSAYS+.45)*g,(ESSAYS+.85)*g,camS)];
+  const sk = i => smooth(SP(i)-.55*g, SP(i)-.15*g, camS);
+  const Tt = [0, smooth(.45*FIRST,.85*FIRST,camS), sk(2), sk(ESSAYS), sk(ESSAYS+1)];
   let pal = PALS[0], ga = GLOW_A[0];
   for(let i=1;i<5;i++){
     skies[i].style.clipPath = `circle(${(Tt[i]*maxR).toFixed(1)}px at ${lx}px ${ly}px)`;
@@ -1139,7 +1148,7 @@ function render(p){
 
 
   /* the sun: rises behind the hills, then rolls down and becomes the lantern */
-  const u = smooth(0, GAP*.8, camS);
+  const u = smooth(0, FIRST*.8, camS);
   const small = vw < 700;
   const sx0 = small ? vw*.5 : vw*.66, sy0 = small ? HY*.55 : HY - 30;
   const sunCol = mix("#ffe2a0","#ffb347",u);
@@ -1151,7 +1160,7 @@ function render(p){
     el.style.background = sunCol; el.style.opacity = o.toFixed(2);
     el.style.boxShadow = `0 0 ${Math.round(lerp(90,40,v))}px ${Math.round(lerp(30,10,v))}px ${sunCol}99`;
   };
-  setSun(sunB, sx0, sy0, (small?110:170)/84, back*(1-smooth(.9,1.4,camS/GAP)));
+  setSun(sunB, sx0, sy0, (small?110:170)/84, back*(1-smooth(.9,1.4,camS/FIRST)));
   setSun(sunF, fx, fy, fs, smooth(0,.25,u)*(1-smooth(.8,1,u)));
   lanternEl.style.top = ly+"px";
   lanternEl.style.opacity = smooth(.7,1,u).toFixed(2);
@@ -1255,9 +1264,9 @@ function buildBug(baseMat){
 const bugState = {x:0, z:0, go:0, near:0, bs:0};
 let bugFlip = false, bugLastS = null;
 function updateBugMesh(camS){
-  const END = (N-1)*GAP;
+  const END = SP(N-1);
   const near = smooth(END - 1.4*GAP, END - 1, camS);      /* closes the gap over the last stretch */
-  const go = smooth(0, GAP*.45, camS);                     /* 0 at the trailhead, 1 once you're walking */
+  const go = smooth(0, FIRST*.45, camS);                     /* 0 at the trailhead, 1 once you're walking */
   const lead = lerp(lerp(3.3, 9.5, go), 4.4, near);       /* waits just in front of you at the start */
   const bs = camS + lead;
   const wig = .3*Math.sin(bs*.55)*(1-near);                /* scuttles side to side on the path */
@@ -1284,7 +1293,7 @@ function updateBugMesh(camS){
 const bugEl = $("#bug");
 const BUG_W = .72;                 /* world units across */
 function placeBug(camS){
-  const END = (N-1)*GAP, {near, go, bs} = bugState;
+  const END = SP(N-1), {near, go, bs} = bugState;
   V1.set(bugState.x, .04, bugState.z);
   const dist = camera.position.distanceTo(V1);
   V1.project(camera);
