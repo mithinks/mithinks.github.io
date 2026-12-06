@@ -22,9 +22,10 @@ Site: https://mithinks.github.io/ (opens on a plain page; "Take The Scenic Route
 - **Chicken Hunt** (Website): https://chickenhunt-coral.vercel.app/
   A site I custom built for my fiancé's and my birthday party: a bar-hopping game called Chicken Hunt!
   Built with: Claude Code, GitHub, Vercel, Supabase
-- **Lifely** (Personal Project) (personal project, not public)
+- **Lifely** (Build it Yourself) (personal project, not public)
   A personal life-admin dashboard connected to Instinct, an AI agent that updates me daily on my schedule, to-do items, chores and any upcoming travel.
   Built with: Claude Code, GitHub, Vercel
+  Guide to building your own (Substack): https://mithinks.substack.com/p/how-to-create-a-life-admin-dashboard
 
 ## Writing (Mi Thinks on Substack)
 
