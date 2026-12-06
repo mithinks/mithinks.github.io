@@ -1427,7 +1427,7 @@ function openProject(pi){
     <div class="projBody noTools"><div class="projAbout"><p>${p.blurb}</p>${p.details ? `<p>${p.details}</p>` : ""}${built}</div></div>
     <div class="projFoot">${p.url
       ? `<a class="btn solid" href="${p.url}" target="_blank" rel="noopener">Visit site <span aria-hidden="true">↗</span></a><span class="projHost">${p.host}</span>`
-      : `${p.guide ? `<a class="btn solid" href="${p.guide}" target="_blank" rel="noopener">Link to Substack Guide <span aria-hidden="true">↗</span></a>` : ""}<span class="projHost">Personal project, not publicly available.</span>`}${p.url && p.guide ? `<a class="btn" href="${p.guide}" target="_blank" rel="noopener">Link to Substack Guide <span aria-hidden="true">↗</span></a>` : ""}</div>`;
+      : `${p.guide ? `<a class="btn solid" href="${p.guide}" target="_blank" rel="noopener">Link to Substack Guide <span aria-hidden="true">↗</span></a>` : ""}<span class="projHost">${p.guide ? `Set-up instructions on ${SITE.substack.name}.` : "Personal project, not publicly available."}</span>`}${p.url && p.guide ? `<a class="btn" href="${p.guide}" target="_blank" rel="noopener">Link to Substack Guide <span aria-hidden="true">↗</span></a>` : ""}</div>`;
   if(p.shots) showShot(0);
   if(projDlg.showModal) projDlg.showModal(); else projDlg.setAttribute("open","");
   projDlg.scrollTop = 0;
