@@ -32,10 +32,11 @@ Copy rules: no em-dashes, keep it warm and natural.
 
 ## Contact form
 
-**Contact Me** (top bar, end card and plain-page footer) opens a small form. It posts to [FormSubmit](https://formsubmit.co), a free service with no account, which emails each message to Mia. The address is never displayed on the page.
+**Contact Me** (top bar, end card and plain-page footer) opens a small form. It sends through [Web3Forms](https://web3forms.com) (free plan, 250 messages a month), which emails each message to Mia. Her address never appears on the page or in its code.
 
-- The very first message sent through the form triggers an activation email from FormSubmit. Click the link in it once; after that, messages are delivered.
-- That email also offers a random alias. Put it in place of the address in `contact.endpoint` (`https://formsubmit.co/ajax/<alias>`) so the address is not in the page source either.
+- `contact.accessKey` is the Web3Forms access key. It's meant to be public: it can only deliver to the inbox it was created for. To change the receiving address or see submissions, use the Web3Forms dashboard.
+- Web3Forms only accepts requests from browsers, so test the form on the site itself (not with curl).
+- If the service is slow, the form says "Still sending, hang tight..." after 6 seconds and gives up with a friendly message after a minute.
 
 ## Running locally
 

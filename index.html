@@ -694,10 +694,11 @@ const SITE = {
   closing: "Thanks for checking out my work! I'm coming out with new things all the time, add your email here to stay up to date with all my projects and articles.",
   /* the email box under the closing line signs people up to Mi Thinks (Substack's own signup address) */
   subscribe: {action: "https://mithinks.substack.com/api/v1/free?nojs=true", note: "Subscribes you to Mi Thinks on Substack."},
-  /* The Contact Me form posts here (FormSubmit: free, no account). Messages arrive by email and the address is never shown on the page.
-     After the first message, FormSubmit emails a random alias; swap it in for the address to hide it from the page source too. */
+  /* The Contact Me form sends through Web3Forms. Messages arrive by email; the address never appears on the page or in its code.
+     The access key is meant to be public: it can only deliver messages to the inbox it was created for. */
   contact: {
-    endpoint: "https://formsubmit.co/ajax/mia.c.maginn@gmail.com",
+    endpoint: "https://api.web3forms.com/submit",
+    accessKey: "1c93ac53-3af9-43be-9dc8-e334f8fdd9ad",
     subject: "New message from your portfolio"
   }
 };
@@ -1517,16 +1518,16 @@ cform.addEventListener("submit", async e=>{
   const say = (t,c) => { cStatus.textContent=t; cStatus.className="cstatus"+(c?" "+c:""); };
   if(f._honey.value){ cform.classList.add("sent"); say("Thanks! Your message is on its way.","ok"); return; }
   cSend.disabled = true; say("Sending...");
-  /* FormSubmit can be slow: reassure after a few seconds, and give up after a minute instead of hanging */
+  /* if the mail service is slow: reassure after a few seconds, and give up after a minute instead of hanging */
   const ctl = new AbortController();
   const slow = setTimeout(()=>say("Still sending, hang tight..."), 6000);
   const stop = setTimeout(()=>ctl.abort(), 60000);
   try{
+    const name = f.name.value.trim();
     const r = await fetch(SITE.contact.endpoint, {method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body: JSON.stringify({name:f.name.value.trim(), email:f.email.value.trim(), message:f.message.value.trim(), _subject:SITE.contact.subject, _template:"box", _captcha:"false"})});
+      body: JSON.stringify({access_key:SITE.contact.accessKey, subject:SITE.contact.subject, from_name:name ? `${name} (portfolio)` : "Portfolio visitor",
+        name, email:f.email.value.trim(), message:f.message.value.trim()})});
     const j = await r.json().catch(()=>({}));
-    /* before the form is activated, FormSubmit answers "needs Activation" and emails an activation link instead of the message */
-    if(/activat/i.test(j.message||"")){ say("This form is waiting to be switched on. Please try again soon!","err"); console.warn("FormSubmit:", j.message); return; }
     if(!r.ok || String(j.success)!=="true") throw new Error(j.message||("HTTP "+r.status));
     cform.reset(); cform.classList.add("sent");
     say("Thanks! Your message is on its way. I'll be in touch soon.","ok");
