@@ -1517,8 +1517,12 @@ cform.addEventListener("submit", async e=>{
   const say = (t,c) => { cStatus.textContent=t; cStatus.className="cstatus"+(c?" "+c:""); };
   if(f._honey.value){ cform.classList.add("sent"); say("Thanks! Your message is on its way.","ok"); return; }
   cSend.disabled = true; say("Sending...");
+  /* FormSubmit can be slow: reassure after a few seconds, and give up after a minute instead of hanging */
+  const ctl = new AbortController();
+  const slow = setTimeout(()=>say("Still sending, hang tight..."), 6000);
+  const stop = setTimeout(()=>ctl.abort(), 60000);
   try{
-    const r = await fetch(SITE.contact.endpoint, {method:"POST", headers:{"Content-Type":"application/json","Accept":"application/json"},
+    const r = await fetch(SITE.contact.endpoint, {method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/json","Accept":"application/json"},
       body: JSON.stringify({name:f.name.value.trim(), email:f.email.value.trim(), message:f.message.value.trim(), _subject:SITE.contact.subject, _template:"box", _captcha:"false"})});
     const j = await r.json().catch(()=>({}));
     /* before the form is activated, FormSubmit answers "needs Activation" and emails an activation link instead of the message */
@@ -1528,8 +1532,9 @@ cform.addEventListener("submit", async e=>{
     say("Thanks! Your message is on its way. I'll be in touch soon.","ok");
   }catch(err){
     console.warn("Contact form failed", err);
-    say(`Sorry, that didn't send. Please try again in a moment.${err && err.message ? ` (${err.message})` : ""}`,"err");
-  }finally{ cSend.disabled = false; }
+    if(err && err.name==="AbortError") say("Sorry, the mail service is taking too long. Please try again in a few minutes.","err");
+    else say(`Sorry, that didn't send. Please try again in a moment.${err && err.message ? ` (${err.message})` : ""}`,"err");
+  }finally{ clearTimeout(slow); clearTimeout(stop); cSend.disabled = false; }
 });
 window.addEventListener("hashchange", ()=> setMode(fromHash()));
 window.addEventListener("scroll", onScroll, {passive:true});
