@@ -638,7 +638,7 @@ const SITE = {
     {label: "Essays",    text: "Writing from my Substack"},
     {label: "Up next",   text: "A lot more still to come"}
   ],
-  /* Each project opens its own page in a window. tools = the "Built with" list. Optional: shots (screenshots), url (adds a Visit site button), details (a longer paragraph), guide (a Substack guide URL: adds a Link to Substack Guide button). */
+  /* Each project opens its own page in a window. tools = the "Built with" list. Optional: shots (screenshots), url (adds a Visit site button), details (a longer paragraph), guide (a Substack guide URL: adds a Link to Substack Guide button), plainFirst (list it first on the plain page; the walk keeps this order). */
   projects: [
     {name: "Binge",        type: "Web app",         host: "binge-eta.vercel.app", blurb: "Rank your favorite TV shows with your friends! See how your tastes compare, browse global rankings, and filter by platform, episode length, series type and more to find your next show.", url: "https://binge-eta.vercel.app/", tools: ["Claude Code", "GitHub", "Vercel", "Supabase"],
      shots: [
@@ -665,7 +665,7 @@ const SITE = {
        {src: "images/chickenhunt-map.png",     alt: "Chicken Hunt's map of Santa Monica with eight numbered bar pins.", caption: "The hunting grounds: every bar on the crawl, pinned."},
        {src: "images/chickenhunt-vision.png",  alt: "Chicken Hunt's Chicken vision screen listing each team, its members and the bars they've checked in to.", caption: "Chicken vision: only the chickens can see where every team has been."}
      ]},
-    {name: "Lifely", type: "Build it Yourself", host: "lifely · personal project", blurb: "A personal life-admin dashboard connected to Instinct, an AI agent that updates me daily on my schedule, to-do items, chores and any upcoming travel.", url: "",
+    {name: "Lifely", plainFirst: true, type: "Build it Yourself", host: "lifely · personal project", blurb: "A personal life-admin dashboard connected to Instinct, an AI agent that updates me daily on my schedule, to-do items, chores and any upcoming travel.", url: "",
      tools: ["Claude Code", "GitHub", "Vercel"],
      guide: "https://mithinks.substack.com/p/how-to-create-a-life-admin-dashboard",
      shots: [
@@ -889,7 +889,7 @@ function buildAll(){
     </svg>
   </section>
   <section class="wrap sec"><h2 class="sh">Projects <small>Websites, apps, experiments</small></h2>
-    <div class="grid">${SITE.projects.map((p,i)=>`
+    <div class="grid">${SITE.projects.map((p,i)=>[p,i]).sort((a,b)=>!!b[0].plainFirst - !!a[0].plainFirst).map(([p,i])=>`
       <article class="pcard">${p.shots ? `<div class="thumb demoThumb">${demoHTML(i, `<span class="demoType">${p.type}</span>`)}</div>` : thumb(i,p.type)}
       <div class="pbody"><h3>${p.name}</h3><p>${p.blurb}</p>${projLink(p, i)}</div></article>`).join("")}
     </div></section>
