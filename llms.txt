@@ -10,7 +10,7 @@ Site: https://mithinks.github.io/ (opens on a plain page; "Take The Scenic Route
 
 ## Projects
 
-- **Showdown** (FKA Binge) (Web app): https://binge-eta.vercel.app/
+- **Showdown** (FKA Binge) (Web app): https://showdown-tv.vercel.app/
   Rank your favorite TV shows with your friends! See how your tastes compare, browse global rankings, and filter by platform, episode length, series type and more to find your next show.
   Built with: Claude Code, GitHub, Vercel, Supabase
 - **Rank LA** (Website): https://rankla.io/
