@@ -34,7 +34,7 @@ const graph = [
   {"@type": "ProfilePage", "@id": URL + "#profile", url: URL, name: `${name} · Portfolio`, mainEntity: {"@id": URL + "#person"}, about: {"@id": URL + "#person"}},
   {"@type": "ItemList", "@id": URL + "#projects", name: `Projects by ${name}`, itemListElement: SITE.projects.map((p, i) => ({
     "@type": "ListItem", position: i + 1, item: Object.assign(
-      {"@type": /app/i.test(p.type) ? "WebApplication" : "WebSite", name: p.name, description: strip(p.blurb), creator: {"@id": URL + "#person"}},
+      {"@type": /app/i.test(p.type) ? "WebApplication" : "WebSite", name: p.name, ...(p.fka ? {alternateName: p.fka} : {}), description: strip(p.blurb), creator: {"@id": URL + "#person"}},
       /app/i.test(p.type) ? {applicationCategory: "LifestyleApplication", operatingSystem: "Web"} : {},
       p.url ? {url: p.url} : {},
       (p.tools || []).length ? {keywords: p.tools.join(", ")} : {},
@@ -51,7 +51,7 @@ const staticHtml = `<div class="seoStatic">
 <p>${esc(SITE.tagline)}</p>
 ${SITE.bio.map(t => `<p>${esc(t)}</p>`).join("\n")}
 <h2>Projects</h2>
-${SITE.projects.map(p => `<article><h3>${esc(p.name)}</h3><p>${esc(p.type)}. ${esc(p.blurb)}</p>${(p.tools || []).length ? `<p>Built with: ${esc(p.tools.join(", "))}</p>` : ""}${p.url ? `<p><a href="${p.url}">Visit ${esc(p.name)}</a></p>` : ""}${p.guide ? `<p><a href="${p.guide}">Substack guide to ${esc(p.name)}</a></p>` : ""}</article>`).join("\n")}
+${SITE.projects.map(p => `<article><h3>${esc(p.name)}</h3>${p.fka ? `<p>FKA ${esc(p.fka)}</p>` : ""}<p>${esc(p.type)}. ${esc(p.blurb)}</p>${(p.tools || []).length ? `<p>Built with: ${esc(p.tools.join(", "))}</p>` : ""}${p.url ? `<p><a href="${p.url}">Visit ${esc(p.name)}</a></p>` : ""}${p.guide ? `<p><a href="${p.guide}">Substack guide to ${esc(p.name)}</a></p>` : ""}</article>`).join("\n")}
 <h2>Substack essays</h2>
 <ul>${SITE.essays.map(e => `<li><a href="${e.url}">${esc(e.title)}</a></li>`).join("")}</ul>
 <p><a href="${SITE.substack.url}">More on ${esc(SITE.substack.name)}</a></p>
@@ -79,7 +79,7 @@ Site: ${URL} (opens on a plain page; "Take The Scenic Route" opens an interactiv
 
 ## Projects
 
-${SITE.projects.map(p => `- **${p.name}** (${p.type})${p.url ? `: ${p.url}` : " (personal project, not public)"}\n  ${strip(p.blurb)}${(p.tools || []).length ? `\n  Built with: ${p.tools.join(", ")}` : ""}${p.guide ? `\n  Guide to building your own (Substack): ${p.guide}` : ""}`).join("\n")}
+${SITE.projects.map(p => `- **${p.name}**${p.fka ? ` (FKA ${p.fka})` : ""} (${p.type})${p.url ? `: ${p.url}` : " (personal project, not public)"}\n  ${strip(p.blurb)}${(p.tools || []).length ? `\n  Built with: ${p.tools.join(", ")}` : ""}${p.guide ? `\n  Guide to building your own (Substack): ${p.guide}` : ""}`).join("\n")}
 
 ## Writing (${SITE.substack.name} on Substack)
 
